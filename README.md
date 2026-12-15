@@ -3,9 +3,11 @@
 **A personal mirror for VRChat dancers that shows you plus the people close to you, not the whole instance.** Free and open source.
 
 VRChat's built-in personal mirror shows either nobody or the whole instance. In a packed club that means every avatar in the
-room (or a crowd of ghost diamonds) is drawn a second time, and you feel it. VR Dance Mirror is an avatar add-on: a mirror panel
-that follows your view and doesn't draw people beyond the distance you pick, so the dance floor behind them isn't drawn a
-second time.
+room (or a crowd of ghost diamonds) is drawn a second time. VR Dance Mirror is an avatar add-on: a mirror panel that follows
+your view and doesn't draw people beyond the distance you pick, so you see yourself and the people dancing near you.
+
+**Status: version 0.9.5, pre-1.0.** It works in game. In-game performance and efficiency testing is still ongoing, so there
+are no in-game frame-time numbers yet (see [Cost](#how-it-works)).
 
 ## What it does
 
@@ -81,7 +83,9 @@ the Nth occupied spot. Everything runs inside your avatar's own animator (a VRCF
 
 **Cost:** in a Unity editor test with 40 avatars packed behind the wearer on a high-end desktop GPU, a normal stereo
 mirror with the world took about 4.0 ms a frame, Within range at 1.9 m about 1.1 ms, Nearest people (N = 2) about 1.0 ms
-and Only me about 0.6 ms. These are editor measurements, not in-game numbers; your GPU and the avatars around you change them.
+and Only me about 0.6 ms. These are editor measurements, not in-game numbers; your GPU and the avatars around you change them. In-game testing
+is still ongoing: in a first run in a busy public instance, frame times with the mirror on and off were within normal
+run-to-run variation, so there is no in-game saving or cost to quote yet.
 
 ## Good to know
 

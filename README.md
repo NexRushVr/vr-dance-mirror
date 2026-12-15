@@ -7,7 +7,7 @@ room (or a crowd of ghost diamonds) is drawn a second time. VR Dance Mirror is a
 your view and doesn't draw people beyond the distance you pick, so you see yourself and the people dancing near you.
 
 **Status: version 0.9.5, pre-1.0.** It works in game. In-game performance and efficiency testing is still ongoing, so there
-are no in-game frame-time numbers yet (see [Cost](#how-it-works)).
+are no in-game frame-time numbers to quote yet (see [Cost](#how-it-works)).
 
 ## What it does
 

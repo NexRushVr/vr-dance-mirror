@@ -1,5 +1,7 @@
 # VR Dance Mirror
 
+> **AI-assisted:** built with help from AI coding tools.
+
 **A personal mirror for VRChat dancers that shows you plus the people close to you, not the whole instance.** Free and open source.
 
 VRChat's built-in personal mirror shows either nobody or the whole instance. In a packed club that means every avatar in the

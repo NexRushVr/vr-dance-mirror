@@ -1,14 +1,12 @@
 # VR Dance Mirror
 
-> **AI-assisted:** built with help from AI coding tools.
-
 **A personal mirror for VRChat dancers that shows you plus the people close to you, not the whole instance.** Free and open source.
 
 VRChat's built-in personal mirror shows either nobody or the whole instance. In a packed club that means every avatar in the
 room (or a crowd of ghost diamonds) is drawn a second time. VR Dance Mirror is an avatar add-on: a mirror panel that follows
 your view and doesn't draw people beyond the distance you pick, so you see yourself and the people dancing near you.
 
-**Status: version 0.9.5, pre-1.0.** It works in game. In-game performance and efficiency testing is still ongoing, so there
+**Status: version 0.9.6, pre-1.0.** It works in game. In-game performance and efficiency testing is still ongoing, so there
 are no in-game frame-time numbers to quote yet (see [Cost](#how-it-works)).
 
 ## What it does
@@ -31,28 +29,48 @@ are no in-game frame-time numbers to quote yet (see [Cost](#how-it-works)).
 - Tested with VRChat Avatars SDK 3.10.6 and VRCFury 1.1437.0. Other versions may work but are not tested.
 - **PC only.** VRChat turns off avatar cameras on Android / Quest.
 
-## Install
+## Install with ALCOM / VCC
 
-1. Download `VRDanceMirror-<version>.unitypackage` from [Releases](../../releases) and import it into your avatar project.
-2. Select your avatar (the object with the VRC Avatar Descriptor).
-3. Open **Tools > VR Dance Mirror > Install on selected avatar...** and choose:
+1. Add the [VRCFury listing](https://vcc.vrcfury.com) first.
+2. Add the listing at <https://nexrushvr.github.io/vpm/index.json>.
+3. Open **Manage Project** in ALCOM or VRChat Creator Companion and install **VR Dance Mirror**.
+   To install a beta, enable **Show pre-release packages** in the settings first.
+
+**Switching from the .unitypackage:** Before installing through ALCOM or VCC, open Unity's Project window.
+If you have an `Assets/VRDanceMirror/Installed` folder, move it directly under `Assets` and rename it
+`VR Dance Mirror Installed` so the final path is `Assets/VR Dance Mirror Installed`. If that folder
+already exists, move the contents of the old `Installed` folder into it in the Project window.
+Then delete `Assets/VRDanceMirror` and install the package through ALCOM or VCC.
+Keep this order: if the package is installed while `Assets/VRDanceMirror` is still there, Unity reports GUID
+conflicts and gives the package's files new IDs, so mirrors already on your avatars lose their links. To fix that,
+delete `Assets/VRDanceMirror`, then remove VR Dance Mirror in ALCOM or VCC and install it again.
+
+## Install from a .unitypackage
+
+Download `VRDanceMirror-<version>.unitypackage` from [Releases](../../releases) and import it into your avatar project.
+
+## Add the mirror to your avatar
+
+1. Select your avatar (the object with the VRC Avatar Descriptor).
+2. Open **Tools > VR Dance Mirror > Install on selected avatar...** and choose:
    - **Menu folder:** where the mirror goes in your Expressions menu.
    - **Start in:** the Show mode it starts with.
    - **Most people on the dial:** 2 to 8 (default 5), and where the dial starts.
    - **Count side by side:** on watches your left and right side as separate spots; off uses half the contacts (with it
      off, keep the dial at 7 or less: there are only 7 spots to count).
    - **Start with the edge hidden.**
-4. Press **Install**, then upload as usual.
+3. Press **Install**, then upload as usual.
 
 Running Install again replaces the mirror on that avatar, so you can change the install settings at any time. VRChat
 remembers your menu values per avatar, so after a reinstall your saved values may win over the new start values (reset
 the avatar's saved settings in VRChat to start fresh).
 
-**Updating:** import the new version over the old one, then run Install again on each avatar that has the mirror.
+**Updating:** update the package in ALCOM or VCC, or import the new .unitypackage over the old one.
+Then run Install again on each avatar that has the mirror.
 
-**Removing:** delete the `VRDanceMirror` object under your avatar. Delete the `Assets/VRDanceMirror` folder only when no
-avatar in the project uses the mirror any more. Installs with custom settings keep a small file per avatar in
-`Assets/VRDanceMirror/Installed`.
+**Removing:** delete the `VRDanceMirror` object under your avatar. Once no avatar in the project uses the mirror,
+remove the package in ALCOM or VCC, or delete `Assets/VRDanceMirror` if you installed from a .unitypackage.
+Installs with custom settings keep a small file per avatar in `Assets/VR Dance Mirror Installed`.
 
 ## In VRChat
 

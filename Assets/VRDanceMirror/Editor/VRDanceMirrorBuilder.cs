@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.Compilation;
 using UnityEngine;
 using VRC.Dynamics;
 using VRC.SDK3.Avatars.Components;
@@ -16,14 +17,23 @@ using Object = UnityEngine.Object;
 
 public static class VRDanceMirrorBuilder
 {
-    public const string Version = "0.9.5";
+    public const string Version = "0.9.6";
     public const string Product = "VR Dance Mirror";
     public const string Author = "NexRush", AuthorX = "https://x.com/nexrushvr";
     public const string Credit = Product + " by NexRush - x.com/nexrushvr";
     public const string CreditObject = "(c) NexRush - X @nexrushvr - " + Product;
-    public const string Folder = "Assets/VRDanceMirror";
-    public const string Gen = Folder + "/Generated";
-    public const string PrefabPath = Folder + "/VRDanceMirror.prefab";
+    public static string Folder
+    {
+        get
+        {
+            var asmdefPath = CompilationPipeline.GetAssemblyDefinitionFilePathFromAssemblyName("VRDanceMirror.Editor");
+            if (string.IsNullOrEmpty(asmdefPath)) return "Assets/VRDanceMirror";
+            return Path.GetDirectoryName(Path.GetDirectoryName(asmdefPath)).Replace('\\', '/');
+        }
+    }
+    public static string Gen => Folder + "/Generated";
+    public static string PrefabPath => Folder + "/VRDanceMirror.prefab";
+    public const string InstalledFolder = "Assets/VR Dance Mirror Installed";
     public const string ShaderName = "VRDanceMirror/Screen";
     public const string DefaultMenuPrefix = "VR Dance Mirror";
 
@@ -107,6 +117,9 @@ public static class VRDanceMirrorBuilder
 
     public static void Build(StringBuilder log)
     {
+        if (Folder.StartsWith("Packages/", StringComparison.Ordinal))
+            throw new Exception(Product + " is installed as a package (" + Folder + "): its assets are already built. " +
+                                "To repair it, remove " + Product + " in ALCOM or VCC and install it again.");
         var shader = Shader.Find(ShaderName);
         if (shader == null) throw new Exception("shader " + ShaderName + " missing (Assets/VRDanceMirror/Shaders)");
         AssetDatabase.DeleteAsset(Gen);
@@ -666,6 +679,12 @@ public static class VRDanceMirrorBuilder
                 MakeSpot(sense.gameObject, k, 0, 1);
             }
 
+        string safe = new string(avatarRoot.name.Select(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_').ToArray());
+        string hierarchy = avatarRoot.transform.name;
+        for (var up = avatarRoot.transform.parent; up != null; up = up.parent) hierarchy = up.name + "/" + hierarchy;
+        string key = Hash128.Compute(avatarRoot.scene.path + "|" + hierarchy).ToString().Substring(0, 8);
+        string fileName = safe + " " + key + " Parameters.asset";
+
         string prmsNote = "package defaults";
         if (!set.IsPackageDefault())
         {
@@ -678,18 +697,15 @@ public static class VRDanceMirrorBuilder
                 if (p.name == PPeopleSpan) p.defaultValue = PeopleSpan01(set.PeopleMax);
                 if (p.name == PNoEdge) p.defaultValue = set.HideEdge ? 1 : 0;
             }
-            if (!AssetDatabase.IsValidFolder(Folder + "/Installed")) AssetDatabase.CreateFolder(Folder, "Installed");
-            string safe = new string(avatarRoot.name.Select(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_').ToArray());
-            var t = avatarRoot.transform; string hierarchy = t.name;
-            for (var up = t.parent; up != null; up = up.parent) hierarchy = up.name + "/" + hierarchy;
-            string key = Hash128.Compute(avatarRoot.scene.path + "|" + hierarchy).ToString().Substring(0, 8);
-            string path = Folder + "/Installed/" + safe + " " + key + " Parameters.asset";
+            if (!AssetDatabase.IsValidFolder(InstalledFolder)) AssetDatabase.CreateFolder("Assets", Path.GetFileName(InstalledFolder));
+            string path = InstalledFolder + "/" + fileName;
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(copy, path);
             AssetDatabase.SaveAssets();
             SwapParams(go, src, copy, path);
             prmsNote = path;
         }
+
         log.AppendLine(Row("INSTALL", avatarRoot.name, "head=" + AnimationUtility.CalculateTransformPath(head, avatarRoot.transform),
             "eyeLocal=" + eye.localPosition.ToString("F4"), "eyeRot=" + eye.localEulerAngles.ToString("F1"), "menu=" + menuPrefix,
             "start=" + set.StartShow, "people=" + set.People + " of 1.." + set.PeopleMax, "spots=" + set.Receivers(), "hideEdge=" + set.HideEdge, "params=" + prmsNote));
@@ -757,5 +773,5 @@ public static class VRDanceMirrorBuilder
         foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { var t = asm.GetType(full); if (t != null) return t; }
         throw new Exception("type not found " + full + " (is VRCFury installed?)");
     }
-    internal static string Row(params string[] cells) { return string.Join("\t", cells); }
+    public static string Row(params string[] cells) { return string.Join("\t", cells); }
 }

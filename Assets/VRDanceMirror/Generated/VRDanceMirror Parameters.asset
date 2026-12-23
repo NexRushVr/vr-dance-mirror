@@ -113,15 +113,6 @@ MonoBehaviour:
     useCustomLerpDuration: 0
     customLerpDuration: 0
     flippedRepresentation: 0
-  - name: VRDanceMirror/LowRes
-    valueType: 2
-    saved: 1
-    defaultValue: 0
-    networkSynced: 0
-    bitWidth: 8
-    useCustomLerpDuration: 0
-    customLerpDuration: 0
-    flippedRepresentation: 0
   - name: VRDanceMirror/Debug
     valueType: 2
     saved: 0

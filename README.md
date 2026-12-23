@@ -1,139 +1,148 @@
 # VR Dance Mirror
 
-**A personal mirror for VRChat dancers that shows you plus the people close to you, not the whole instance.** Free and open source.
+> **AI-assisted:** built with help from AI coding tools.
 
-VRChat's built-in personal mirror shows either nobody or the whole instance. In a packed club that means every avatar in the
-room (or a crowd of ghost diamonds) is drawn a second time. VR Dance Mirror is an avatar add-on: a mirror panel that follows
-your view and doesn't draw people beyond the distance you pick, so you see yourself and the people dancing near you.
+**A personal mirror for VRChat dancers that shows you and the people near you, not the whole room.** You add it to your
+avatar and turn it on from your Expressions menu. It follows your view, and only you see it. Free and open source, PC only.
 
-**Status: version 0.9.6, pre-1.0.** It works in game. In-game performance and efficiency testing is still ongoing, so there
-are no in-game frame-time numbers to quote yet (see [Cost](#how-it-works)).
+![The mirror seen from above. Everyone: the whole room is in the mirror. Within range or Nearest people: people behind the cut-off are not drawn.](docs/cutoff.png)
 
-## What it does
+VRChat's own personal mirror shows either nobody else or the whole instance. This one has a cut-off: you choose how far
+behind you it reaches, or about how many people it shows.
 
-- **Within range:** you plus people in front of a cut-off you set, 0.4 to 8 m behind you at avatar scale 1. The default.
-- **Nearest people:** you plus about **N** people behind and beside you, with N from a dial (1 to 5 by default, up to 8).
-- **Only me:** just you. The lightest mode.
-- **Everyone:** like a normal mirror.
-- **Options:** world background, see-through (transparent background), stereo 3D, level camera, pin in place (leave it
-  in the world like a wall mirror), low res, hide edge, and a debug view for Nearest people.
-- **Size, Height and Opacity** radials.
-- **Local only:** every setting is local to you and uses **0 synced parameter bits**. The cameras only run on your own PC,
-  and only while the mirror is on; they never render on your friends' PCs. The mirror's panel, cameras and constraints are
-  still part of your avatar and count in its performance stats (the contacts don't count toward rank, see below).
+## What you need
 
-## Requirements
+- A PC avatar with a **humanoid** rig, in a Unity 2022.3 avatar project with the **VRChat Avatars SDK**.
+- [VRCFury](https://vrcfury.com), a free Unity tool that adds the mirror's menu to your avatar when you upload.
 
-- A **humanoid** PC avatar (its Animator needs a Head bone), in the Unity 2022.3 version VRChat uses, with the **VRChat Avatars SDK**.
-- [VRCFury](https://vrcfury.com) (free).
-- Tested with VRChat Avatars SDK 3.10.6 and VRCFury 1.1437.0. Other versions may work but are not tested.
-- **PC only.** VRChat turns off avatar cameras on Android / Quest.
+Back up your project first. Then choose **one** way to install.
 
-## Install with ALCOM / VCC
+## Install with VCC or ALCOM
 
-1. Add the [VRCFury listing](https://vcc.vrcfury.com) first.
-2. Add the listing at <https://nexrushvr.github.io/vpm/index.json>.
-3. Open **Manage Project** in ALCOM or VRChat Creator Companion and install **VR Dance Mirror**.
-   To install a beta, enable **Show pre-release packages** in the settings first.
+1. Add the [VRCFury listing](https://vcc.vrcfury.com) to VCC or ALCOM.
+2. Add the listing that holds this mirror: <https://nexrushvr.github.io/vpm/index.json>.
+3. Open **Manage Project** for your avatar project and install **VR Dance Mirror**. VRCFury comes with it if you don't have it yet.
 
-**Switching from the .unitypackage:** Before installing through ALCOM or VCC, open Unity's Project window.
-If you have an `Assets/VRDanceMirror/Installed` folder, move it directly under `Assets` and rename it
-`VR Dance Mirror Installed` so the final path is `Assets/VR Dance Mirror Installed`. If that folder
-already exists, move the contents of the old `Installed` folder into it in the Project window.
-Then delete `Assets/VRDanceMirror` and install the package through ALCOM or VCC.
-Keep this order: if the package is installed while `Assets/VRDanceMirror` is still there, Unity reports GUID
-conflicts and gives the package's files new IDs, so mirrors already on your avatars lose their links. To fix that,
-delete `Assets/VRDanceMirror`, then remove VR Dance Mirror in ALCOM or VCC and install it again.
+Already have the mirror from a .unitypackage? Read [Switching to VCC or ALCOM](#switching-to-vcc-or-alcom) first.
 
-## Install from a .unitypackage
+## Or install from a .unitypackage
 
-Download `VRDanceMirror-<version>.unitypackage` from [Releases](../../releases) and import it into your avatar project.
+1. Install [VRCFury](https://vrcfury.com) in your avatar project.
+2. Download `VRDanceMirror-0.9.7.unitypackage` from [Releases](../../releases/latest).
+3. Open your avatar project in Unity, double-click the file and import everything.
 
-## Add the mirror to your avatar
+## Add it to your avatar
 
-1. Select your avatar (the object with the VRC Avatar Descriptor).
-2. Open **Tools > VR Dance Mirror > Install on selected avatar...** and choose:
-   - **Menu folder:** where the mirror goes in your Expressions menu.
-   - **Start in:** the Show mode it starts with.
-   - **Most people on the dial:** 2 to 8 (default 5), and where the dial starts.
-   - **Count side by side:** on watches your left and right side as separate spots; off uses half the contacts (with it
-     off, keep the dial at 7 or less: there are only 7 spots to count).
-   - **Start with the edge hidden.**
-3. Press **Install**, then upload as usual.
+1. In Unity's Hierarchy, select your avatar (the object with the **VRC Avatar Descriptor**).
+2. Open **Tools > VR Dance Mirror > Install on selected avatar...**
+3. Check that the right avatar is shown and press **Install**. The default settings work for most people.
+4. Save your scene and upload your avatar as usual.
 
-Running Install again replaces the mirror on that avatar, so you can change the install settings at any time. VRChat
-remembers your menu values per avatar, so after a reinstall your saved values may win over the new start values (reset
-the avatar's saved settings in VRChat to start fresh).
+## Turn it on in VRChat
 
-**Updating:** update the package in ALCOM or VCC, or import the new .unitypackage over the old one.
-Then run Install again on each avatar that has the mirror.
+Open your Expressions menu, go to **VR Dance Mirror** and turn on **Mirror**. It is off again each time you load the avatar.
 
-**Removing:** delete the `VRDanceMirror` object under your avatar. Once no avatar in the project uses the mirror,
-remove the package in ALCOM or VCC, or delete `Assets/VRDanceMirror` if you installed from a .unitypackage.
-Installs with custom settings keep a small file per avatar in `Assets/VR Dance Mirror Installed`.
-
-## In VRChat
+It starts in **Within range**. Turn **Range** up or down until you see the people you want. To pick about how many people
+instead, choose **Show > Nearest people**.
 
 | Control | What it does |
 | --- | --- |
 | **Mirror** | On / off. |
-| **Show > Within range / Nearest people / Only me / Everyone** | Who the mirror draws. |
-| **Show > How many people** | The N for Nearest people. 0 % = 1 person, 100 % = the top of the dial. |
-| **Range** | The distance for Within range. |
-| **Size / Height / Opacity** | Panel size, tilt up or down, and how see-through it is. |
-| **Options > World background** | Also draws the world. Its geometry is cut at the same distance; the sky still shows. |
-| **Options > See-through** | The cleared background is transparent. With World background on, the world still shows. |
-| **Options > Stereo 3D** | Real depth: one camera per eye, so everything is rendered twice. |
-| **Options > Level camera** | Keeps the view level when you nod or tilt your head. |
-| **Options > Pin in place** | Leaves the mirror where it is, like a wall mirror. |
-| **Options > Low res (faster)** | Experimental. Editor tests showed little or no saving. |
+| **Show > Within range** | You and the people in front of the cut-off. |
+| **Show > Nearest people** | You and about N people behind and beside you. |
+| **Show > Only me** | Just you. |
+| **Show > Everyone** | Like a normal mirror. |
+| **Show > How many people** | The N for Nearest people. 0 % = 1 person, 100 % = the top of the dial (5 unless you changed it). |
+| **Range** | The cut-off for Within range, 0.4 to 8 m behind you. |
+| **Size / Height / Opacity** | How big the mirror is, how far it tilts up or down, how see-through the whole mirror is. |
+| **Options > World background** | Also draws the world, up to the same cut-off. The sky still shows. |
+| **Options > See-through** | No background, only the people. With World background on, the world still shows; Debug view puts its magenta background back. |
+| **Options > Stereo 3D** | Real depth: one camera per eye, so everything in the mirror is rendered twice. |
+| **Options > Level camera** | Keeps the picture level when you nod or tilt your head. |
+| **Options > Pin in place** | Leaves the mirror where it is in the world, like a wall mirror. |
 | **Options > Hide edge** | Removes the coloured border. |
-| **Options > Debug view** | A strip showing how many occupied spots Nearest people counted, and a magenta background when World background is off. |
+| **Options > Debug view** | A strip that shows how many spots Nearest people counted, and a magenta background. |
 
-## How it works
+## Changing settings, updating, removing
 
-One camera on your avatar renders into a texture shown on a panel in front of you, flipped like a real mirror. The panel
-follows your head with a VRChat constraint. The camera's **far clip plane is the cut-off**: anyone beyond it is simply not
-drawn, so it draws the people in range instead of the whole instance. It is a flat plane across the view, not a circle,
-and the distances scale with your avatar.
+**Change settings:** open the install window again. It loads the settings your mirror has now. Change what you want under
+**Settings**, press **Update**, upload. You can set the menu folder, the starting mode, how high the How many people dial
+goes (up to 8), and whether people side by side count separately (if not, the dial goes up to 7).
 
-An avatar can't count players, so **Nearest people** counts occupied spots instead: local-only contact receivers in zones
-behind you sense other players' head and torso contacts, an animator tree adds them up, and the far plane moves just behind
-the Nth occupied spot. Everything runs inside your avatar's own animator (a VRCFury Full Controller). No OSC, no external app.
+**Update to a new version:** update the package in VCC or ALCOM, or import the new .unitypackage over the old one. Mirrors
+already on your avatars keep working. To give an avatar everything that is new, open the install window, press **Update**
+and upload. **Do this for every avatar whose scale in Unity is not 1:** before 0.9.7 the mirror stood in the wrong place on those.
 
-**Cost:** in a Unity editor test with 40 avatars packed behind the wearer on a high-end desktop GPU, a normal stereo
-mirror with the world took about 4.0 ms a frame, Within range at 1.9 m about 1.1 ms, Nearest people (N = 2) about 1.0 ms
-and Only me about 0.6 ms. These are editor measurements, not in-game numbers; your GPU and the avatars around you change them. In-game testing
-is still ongoing: in a first run in a busy public instance, frame times with the mirror on and off were within normal
-run-to-run variation, so there is no in-game saving or cost to quote yet.
+**Remove:** press **Remove from avatar** in the install window. Install, Update and Remove can all be undone with Ctrl+Z.
+When no avatar uses the mirror any more, remove the package in VCC or ALCOM, or delete `Assets/VRDanceMirror`. If you
+changed the starting mode, the edge or the people dial, a small settings file stays in `Assets/VR Dance Mirror Installed`.
+
+VRChat remembers your menu values for each avatar, so after an update your last values can win over new starting values.
+
+### Switching to VCC or ALCOM
+
+Keep this order, so the mirrors on your avatars stay linked:
+
+1. In Unity's Project window, look for a folder `Assets/VRDanceMirror/Installed`. If it is there, move it directly under
+   `Assets` and rename it to `VR Dance Mirror Installed`. If that folder already exists, move the files into it.
+2. Delete `Assets/VRDanceMirror`.
+3. Install the package in VCC or ALCOM.
+
+If you did it the other way round and Unity reports GUID conflicts: do step 1 first if you have not (that folder holds your
+settings), then delete `Assets/VRDanceMirror`, remove VR Dance Mirror in VCC or ALCOM, and install it again.
+
+## If something is wrong
+
+- **It behaves like the old version after an update.** Unity can keep running old code. In the Project window, right-click the
+  whole **VR Dance Mirror** folder (under Packages, or `Assets/VRDanceMirror`) and choose **Reimport**.
+- **The Install button is grey.** The message above it says what is missing and how to fix it.
+- **Nearest people shows too many people.** It opens up to 4.9 m behind you when it finds fewer people than you asked for. It
+  can only sense players your **Avatar Interactions** setting allows. Turn on **Debug view** to see what it counted.
+- **Someone looks sliced.** The cut-off is a flat plane. A person standing right on it is cut.
+- **You also upload this avatar for Quest or Android.** VRChat allows no cameras on avatars there and the SDK shows an error.
+  Remove the mirror from the avatar you upload for mobile.
+- **Anything else:** press **Copy details** in the install window and paste it into a [bug report](../../issues/new/choose).
 
 ## Good to know
 
-- **"About N" people:** Nearest people counts occupied spots, not players. Two people close together can count as one, the
-  spots sit mostly behind and beside you, and someone far in front of you isn't counted.
-- **Nearest people senses only players your safety settings allow** (it uses your Avatar Interactions setting).
-- **Contacts and performance rank:** Nearest people adds 14 contact receivers (7 with side-by-side counting off). They are
-  Local Only, so they don't count toward your performance rank (SDK 3.7.5 and later), but they do count toward VRChat's
-  overall limit on contact components per avatar. They are active whenever the mirror is on, in every Show mode.
-- **The cut-off is a flat plane behind you:** someone standing right on it can look sliced.
-- **Large effects:** avatars with very large effects (big particles) may still show partly.
-- **Cameras and mirrors:** the panel is set to stay out of VRChat's photo / stream camera and world mirrors. That is checked
-  in the editor; check it in game before you rely on it for a recording.
+- **"About N" people:** an avatar can't count players. Nearest people counts occupied spots behind and beside you. Two people
+  close together can count as one, and someone far in front of you isn't counted.
+- **Only you:** every setting is local and uses **0 synced parameter bits**. The cameras run only on your PC while the mirror is on,
+  never on your friends' PCs. The panel, cameras and constraints still count in your avatar's performance stats.
+- **Contacts:** Nearest people uses 14 contact receivers, or 7 with **Count side by side** off. They are Local Only, so they don't
+  count toward your performance rank, but they do count toward VRChat's limit of 256 contacts per avatar.
+- **Avatar scale:** distances follow your avatar when you change its size in VRChat.
+- **Cameras and mirrors:** the panel is set to stay out of VRChat's photo and stream camera and out of world mirrors. That is
+  checked in Unity only. Try it before you rely on it for a recording.
 
-## Something wrong?
+## What has been tested
 
-Open a [GitHub issue](../../issues) with what you did, what you expected and what happened, plus your Unity, VRChat SDK and
-VRCFury versions.
+| Version | In VRChat | In Unity |
+| --- | --- | --- |
+| **0.9.7** | not yet | installing, updating from 0.9.5 and both 0.9.6 betas, removing and undo. SDK 3.10.6 with VRCFury 1.1437.0, and SDK 3.10.7 with VRCFury 1.1557.0 |
+| **0.9.5** | on the author's avatar, in private and in a busy public instance | yes |
+
+**1.0.0** comes after the current version has been checked in VRChat.
+
+**Cost:** in a busy public instance with about 64 players, frame times with the mirror off, with this mirror and with VRChat's
+personal mirror were within normal variation on the author's PC, so there is no saving or cost to quote. In a Unity editor
+test with 40 avatars packed behind the wearer, on a high-end desktop GPU, drawing everyone with the world in stereo took about
+4.0 ms a frame, Within range about 1.1 ms and Only me about 0.6 ms. Your PC and the avatars around you change these numbers.
+
+## How it works
+
+A camera on your avatar renders into a texture on a panel in front of you, flipped like a real mirror. The panel follows your
+head with a VRChat constraint. The camera's far clip plane is the cut-off: whoever is beyond it is not drawn. For Nearest people,
+contact receivers in zones behind you sense other players, an animator tree adds them up, and the cut-off moves just behind the
+Nth occupied spot. Everything runs in your avatar's own animator. No OSC and no other app.
 
 ## License and credit
 
-Apache License 2.0 ([LICENSE](LICENSE)). Use it, change it, share it, build on it, for free or commercial work, including
-avatars you sell. If you redistribute it or a modified version, follow section 4 of the license: include the license,
-mark files you changed, keep the existing copyright and attribution notices, and carry over [NOTICE](NOTICE).
+Apache License 2.0 ([LICENSE](LICENSE)). Use it, change it, share it and build on it, for free or commercial work, including
+avatars you sell. If you redistribute it or a modified version, follow section 4 of the license: include the license, mark files
+you changed, keep the existing copyright and attribution notices, and carry over [NOTICE](NOTICE).
 
-**A request, not a license condition:** the installed mirror carries an inactive credit object named after NexRush. Leaving
-it in is appreciated.
+**A request, not a license condition:** the mirror carries an inactive credit object named after NexRush. Leaving it in is
+appreciated.
 
-Made by NexRush ([@nexrushvr on X](https://x.com/nexrushvr)). Built AI-assisted.
-
-Not affiliated with VRChat Inc. or VRCFury.
+Made by NexRush ([@nexrushvr on X](https://x.com/nexrushvr)). Not affiliated with VRChat Inc. or VRCFury.

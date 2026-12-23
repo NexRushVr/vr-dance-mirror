@@ -49,7 +49,6 @@ Material:
     - _Opacity: 1
     - _SeeThrough: 0
     - _Stereo: 0
-    - _UVScale: 1
     m_Colors:
     - _BorderColor: {r: 0.75, g: 0.54999995, b: 1, a: 1}
   m_BuildTextureStacks: []

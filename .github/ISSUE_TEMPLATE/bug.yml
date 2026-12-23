@@ -1,0 +1,32 @@
+name: Something is wrong
+description: Report a problem with VR Dance Mirror
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Copy details
+      description: "In Unity: Tools > VR Dance Mirror > Install on selected avatar... > Copy details. Paste it here. It holds versions and settings, no avatar name and no file paths."
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you get? A picture helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it go wrong?
+      options:
+        - In Unity, while installing or updating
+        - In Unity, while uploading
+        - In VRChat
+    validations:
+      required: true
+  - type: textarea
+    id: errors
+    attributes:
+      label: Red errors from the Unity Console, if there are any
+      description: Remove names or file paths you don't want to share.

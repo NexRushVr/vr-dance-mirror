@@ -15,9 +15,9 @@ using VRC.SDK3.Dynamics.Constraint.Components;
 using VRC.SDK3.Dynamics.Contact.Components;
 using Object = UnityEngine.Object;
 
-public static class VRDanceMirrorBuilder
+public static partial class VRDanceMirrorBuilder
 {
-    public const string Version = "0.9.6";
+    public const string Version = "0.9.7";
     public const string Product = "VR Dance Mirror";
     public const string Author = "NexRush", AuthorX = "https://x.com/nexrushvr";
     public const string Credit = Product + " by NexRush - x.com/nexrushvr";
@@ -48,7 +48,6 @@ public static class VRDanceMirrorBuilder
     public const float SensorH = 24f, SensorW = SensorH * 4f / 7f;
     public const int RtW = 768, RtH = 1344, RtMsaa = 2;
     public const float NearPad = 0.03f;
-    public const float LowResScale = 0.66f;
 
     public const float RangeMin = 0.4f, RangeMax = 8f, RangeDefault01 = 0.2f;
     public const int Slabs = 7, SlabCols = 2;
@@ -58,6 +57,9 @@ public static class VRDanceMirrorBuilder
     public static float SlabFar(int k) { return FarFor(SlabBack(k) + BodyMargin); }
     public static float SlabHalfWidth(int k) { return Mathf.Max(0.8f, (2f * MirrorDistance + SlabBack(k)) * ScreenW * SizeAt(SizeDefault01) * 0.5f / MirrorDistance * CoverMargin); }
     public const int PeopleDefault = 2, PeopleMaxDefault = 5, PeopleMaxLimit = 8;
+    public const float NeedCut = -0.4871f;
+    public static readonly float NeedCutNext = BitConverter.ToSingle(BitConverter.GetBytes(BitConverter.ToInt32(BitConverter.GetBytes(NeedCut), 0) - 1), 0);
+    public const float SenseSettle = 0.2f;
     public const float BorderWidth = 0.006f;
     public const float MeOnlyRadius = 1.5f, EveryoneFar = 400f;
 
@@ -67,14 +69,14 @@ public static class VRDanceMirrorBuilder
     public const string P = "VRDanceMirror/";
     public const string POn = P + "On", PShow = P + "Show", PRange = P + "Range", PSize = P + "Size", PHeight = P + "Height",
         POpacity = P + "Opacity", PWorld = P + "World", PSeeThrough = P + "SeeThrough", PStereo = P + "Stereo",
-        PLevel = P + "Level", PPin = P + "Pin", PDebug = P + "Debug", PLowRes = P + "LowRes",
-        PPeople = P + "People", PPeopleSpan = P + "PeopleSpan", PNoEdge = P + "NoEdge", POne = P + "One";
+        PLevel = P + "Level", PPin = P + "Pin", PDebug = P + "Debug",
+        PPeople = P + "People", PPeopleSpan = P + "PeopleSpan", PNoEdge = P + "NoEdge", POne = P + "One", PReady = P + "SenseReady";
     public static string PCell(int k, int c) { return P + "Spot" + (k + 1) + (c == 0 ? "L" : "R"); }
     public static string PNeed(int k) { return P + "Need" + (k + 1); }
     public static IEnumerable<string> AnimatorOnlyParams()
     {
         for (int k = 0; k < Slabs; k++) { for (int c = 0; c < SlabCols; c++) yield return PCell(k, c); yield return PNeed(k); }
-        yield return POne;
+        yield return POne; yield return PReady;
     }
     public static float PeopleDial(int people, int max) { return max <= 1 ? 0 : Mathf.Clamp01((people - 1f) / (max - 1f)); }
     public static float PeopleSpan01(int max) { return (Mathf.Clamp(max, 1, PeopleMaxLimit) - 1f) / (PeopleMaxLimit - 1f); }
@@ -85,7 +87,7 @@ public static class VRDanceMirrorBuilder
         LevelPath = "LevelAnchor", LevelPitchPath = "LevelAnchor/LevelPitch", SensePath = "Sense";
     public static string CellName(int k, int c) { return "Spot " + (k + 1) + (c == 0 ? "L" : "R"); }
     public const string PScale = "ScaleFactor";
-    public const float ScaleTop = 8f;
+    public const float ScaleTop = 100f;
     public static readonly string[] CamSets = { "Me", "Me+World", "People", "People+World" };
     public static string CamName(string set, int eye) { return "Cam " + set + (eye == 0 ? "" : eye == 1 ? " L" : " R"); }
     public static IEnumerable<string> AllCamPaths()
@@ -98,9 +100,6 @@ public static class VRDanceMirrorBuilder
     public static float FocalAt(float size) { return SensorH * MirrorDistance / (ScreenH * size); }
     public static float LensShiftAt(float size) { return (Ipd * 0.5f) / (ScreenW * size); }
     public static float FarFor(float radius) { return 2f * MirrorDistance + radius; }
-
-    [MenuItem("Tools/VR Dance Mirror/Build package")]
-    public static void BuildMenu() { var sb = new StringBuilder(); Build(sb); Debug.Log(sb.ToString()); }
 
     public static void BuildBatch()
     {
@@ -335,28 +334,46 @@ public static class VRDanceMirrorBuilder
         par(PPin, AnimatorControllerParameterType.Bool, 0);
         for (int k = 0; k < Slabs; k++) { for (int c = 0; c < SlabCols; c++) par(PCell(k, c), AnimatorControllerParameterType.Float, 0); par(PNeed(k), AnimatorControllerParameterType.Float, 0); }
         par(POne, AnimatorControllerParameterType.Float, 1);
+        par(PReady, AnimatorControllerParameterType.Float, 0);
         par(PPeople, AnimatorControllerParameterType.Float, PeopleDial(PeopleDefault, PeopleMaxDefault));
         par(PPeopleSpan, AnimatorControllerParameterType.Float, PeopleSpan01(PeopleMaxDefault));
         par(PDebug, AnimatorControllerParameterType.Bool, 0);
         par(PNoEdge, AnimatorControllerParameterType.Bool, 0);
-        par(PLowRes, AnimatorControllerParameterType.Bool, 0);
         par(PScale, AnimatorControllerParameterType.Float, 1);
 
         var camPaths = AllCamPaths().ToList();
 
         {
             var l = NewLayer(ctrl, "VRDanceMirror Visible"); var sm = l.stateMachine;
-            Action<AnimationClip, float> vis = (c, v) =>
-            {
-                K(c, RigPath, typeof(GameObject), "m_IsActive", v);
-                K(c, SensePath, typeof(GameObject), "m_IsActive", v);
-            };
+            Action<AnimationClip, float> vis = (c, v) => K(c, RigPath, typeof(GameObject), "m_IsActive", v);
             var off = State(sm, "Off", Clip("DM Rig off", c => vis(c, 0)), new Vector3(300, 0));
             var on = State(sm, "On", Clip("DM Rig on", c => vis(c, 1)), new Vector3(300, 100));
             sm.defaultState = off;
             var t = To(off, on); t.AddCondition(AnimatorConditionMode.If, 0, "IsLocal"); t.AddCondition(AnimatorConditionMode.If, 0, POn);
             To(on, off).AddCondition(AnimatorConditionMode.IfNot, 0, POn);
             To(on, off).AddCondition(AnimatorConditionMode.IfNot, 0, "IsLocal");
+        }
+
+        {
+            var l = NewLayer(ctrl, "VRDanceMirror Sense"); var sm = l.stateMachine;
+            Func<string, float, float, AnimationClip> sen = (n, active, ready) => Clip("DM Sense " + n, c =>
+            {
+                c.SetCurve(SensePath, typeof(GameObject), "m_IsActive", AnimationCurve.Constant(0, SenseSettle, active));
+                c.SetCurve("", typeof(Animator), PReady, AnimationCurve.Constant(0, SenseSettle, ready));
+            });
+            var off = State(sm, "Sense off", sen("off", 0, 0), new Vector3(300, 0));
+            var starting = State(sm, "Sense starting", sen("starting", 1, 0), new Vector3(300, 100));
+            var on = State(sm, "Sense on", sen("on", 1, 1), new Vector3(300, 200));
+            sm.defaultState = off;
+            var t = To(off, starting);
+            t.AddCondition(AnimatorConditionMode.If, 0, "IsLocal"); t.AddCondition(AnimatorConditionMode.If, 0, POn); t.AddCondition(AnimatorConditionMode.Equals, ShowNearest, PShow);
+            foreach (var from in new[] { starting, on })
+            {
+                To(from, off).AddCondition(AnimatorConditionMode.IfNot, 0, POn);
+                To(from, off).AddCondition(AnimatorConditionMode.IfNot, 0, "IsLocal");
+                To(from, off).AddCondition(AnimatorConditionMode.NotEqual, ShowNearest, PShow);
+            }
+            var settled = To(starting, on); settled.hasExitTime = true; settled.exitTime = 1;
         }
 
         {
@@ -407,9 +424,13 @@ public static class VRDanceMirrorBuilder
                     scaled(nm, k => far(nm, SlabFar(Mathf.Min(ss, Slabs - 1)), k, ss + 1)), new Vector3(560, 60 * s));
                 var t = AnyTo(sm, nearest[s]);
                 t.AddCondition(AnimatorConditionMode.Equals, ShowNearest, PShow);
-                if (s < Slabs) t.AddCondition(AnimatorConditionMode.Greater, -0.5f, PNeed(s));
-                if (s > 0) t.AddCondition(AnimatorConditionMode.Less, -0.5f, PNeed(s - 1));
+                t.AddCondition(AnimatorConditionMode.Greater, 0.5f, PReady);
+                if (s < Slabs) t.AddCondition(AnimatorConditionMode.Greater, NeedCut, PNeed(s));
+                if (s > 0) t.AddCondition(AnimatorConditionMode.Less, NeedCutNext, PNeed(s - 1));
             }
+            var settling = State(sm, "Nearest settling", scaled("nearest settling", k => far("nearest settling", SlabFar(0), k, 1)), new Vector3(560, 60 * (Slabs + 1)));
+            var ts = AnyTo(sm, settling);
+            ts.AddCondition(AnimatorConditionMode.Equals, ShowNearest, PShow); ts.AddCondition(AnimatorConditionMode.Less, 0.5f, PReady);
             var range = State(sm, "Range", scaled("Range", k => Tree1D(ctrl, "Range x" + F(k), PRange, new[] {
                 new KeyValuePair<float, Motion>(0, far("range 0", FarFor(RangeMin), k, 0)),
                 new KeyValuePair<float, Motion>(1, far("range 1", FarFor(RangeMax), k, 0)) })), new Vector3(300, 120));
@@ -529,19 +550,6 @@ public static class VRDanceMirrorBuilder
             To(off, onS).AddCondition(AnimatorConditionMode.If, 0, PDebug);
             To(onS, off).AddCondition(AnimatorConditionMode.IfNot, 0, PDebug);
         }
-        {
-            var l = NewLayer(ctrl, "VRDanceMirror LowRes"); var sm = l.stateMachine;
-            Func<string, float, AnimationClip> lr = (n, f) => Clip("DM LowRes " + n, c =>
-            {
-                foreach (var cp in camPaths) { K(c, cp, typeof(Camera), "m_NormalizedViewPortRect.width", f); K(c, cp, typeof(Camera), "m_NormalizedViewPortRect.height", f); }
-                K(c, ScreenPath, typeof(MeshRenderer), "material._UVScale", f);
-            });
-            var off = State(sm, "LowRes off", lr("off", 1f), new Vector3(300, 0));
-            var onS = State(sm, "LowRes on", lr("on", LowResScale), new Vector3(300, 100));
-            sm.defaultState = off;
-            To(off, onS).AddCondition(AnimatorConditionMode.If, 0, PLowRes);
-            To(onS, off).AddCondition(AnimatorConditionMode.IfNot, 0, PLowRes);
-        }
         option("Pin", PPin, RigPath, typeof(VRCParentConstraint), "FreezeToWorld", 0, 1);
         {
             var l = NewLayer(ctrl, "VRDanceMirror Level"); var sm = l.stateMachine;
@@ -589,7 +597,7 @@ public static class VRDanceMirrorBuilder
             Toggle("Only me", PShow, ShowMe), Toggle("Everyone", PShow, ShowEveryone), Radial("How many people", PPeople));
         var options = Menu("VRDanceMirror Menu Options",
             Toggle("World background", PWorld), Toggle("See-through", PSeeThrough), Toggle("Stereo 3D", PStereo),
-            Toggle("Level camera", PLevel), Toggle("Pin in place", PPin), Toggle("Low res (faster)", PLowRes), Toggle("Hide edge", PNoEdge), Toggle("Debug view", PDebug));
+            Toggle("Level camera", PLevel), Toggle("Pin in place", PPin), Toggle("Hide edge", PNoEdge), Toggle("Debug view", PDebug));
         var root = Menu("VRDanceMirror Menu",
             Toggle("Mirror", POn), Sub("Show", show), Radial("Range", PRange), Radial("Size", PSize),
             Radial("Height", PHeight), Radial("Opacity", POpacity), Sub("Options", options));
@@ -606,148 +614,13 @@ public static class VRDanceMirrorBuilder
         var list = new List<VRCExpressionParameters.Parameter> {
             mk(POn, B, 0, false), mk(PShow, I, ShowDefault, true), mk(PRange, Fl, RangeDefault01, true), mk(PSize, Fl, SizeDefault01, true),
             mk(PHeight, Fl, HeightDefault01, true), mk(POpacity, Fl, 1, true), mk(PWorld, B, 0, true), mk(PSeeThrough, B, 0, true),
-            mk(PStereo, B, 0, true), mk(PLevel, B, 0, true), mk(PPin, B, 0, false), mk(PLowRes, B, 0, true), mk(PNoEdge, B, 0, true) };
-        list.Insert(12, mk(PDebug, B, 0, false));
-        list.Insert(13, mk(PPeople, Fl, PeopleDial(PeopleDefault, PeopleMaxDefault), true));
+            mk(PStereo, B, 0, true), mk(PLevel, B, 0, true), mk(PPin, B, 0, false), mk(PNoEdge, B, 0, true) };
+        list.Insert(11, mk(PDebug, B, 0, false));
+        list.Insert(12, mk(PPeople, Fl, PeopleDial(PeopleDefault, PeopleMaxDefault), true));
         list.Add(mk(PPeopleSpan, Fl, PeopleSpan01(PeopleMaxDefault), false));
         p.parameters = list.ToArray();
         AssetDatabase.CreateAsset(p, Gen + "/VRDanceMirror Parameters.asset");
         return p;
-    }
-
-     [Serializable]
-    public class Settings
-    {
-        public string MenuPrefix = DefaultMenuPrefix;
-        public int StartShow = ShowDefault;
-        public int People = PeopleDefault;
-        public int PeopleMax = PeopleMaxDefault;
-        public bool SideBySide = true;
-        public bool HideEdge = false;
-        public bool IsPackageDefault()
-        { return StartShow == ShowDefault && (People == PeopleDefault && PeopleMax == PeopleMaxDefault) && !HideEdge; }
-        public int Receivers() { return SideBySide ? Slabs * SlabCols : Slabs; }
-    }
-
-    [MenuItem("Tools/VR Dance Mirror/Install on selected avatar...")]
-    public static void InstallMenu() { VRDanceMirrorInstallWindow.Open(); }
-
-    public static GameObject Install(GameObject avatarRoot, string menuPrefix, StringBuilder log)
-    { return Install(avatarRoot, new Settings { MenuPrefix = menuPrefix }, log); }
-
-     public static GameObject Install(GameObject avatarRoot, Settings set, StringBuilder log)
-    {
-        string menuPrefix = set.MenuPrefix;
-        set.PeopleMax = Mathf.Clamp(set.PeopleMax, 2, PeopleMaxLimit); set.People = Mathf.Clamp(set.People, 1, set.PeopleMax);
-        var desc = avatarRoot.GetComponent<VRCAvatarDescriptor>();
-        if (desc == null) throw new Exception("no VRCAvatarDescriptor on " + avatarRoot.name);
-        var anim = avatarRoot.GetComponent<Animator>();
-        var head = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
-        if (head == null) throw new Exception("humanoid Head bone not found on " + avatarRoot.name);
-        var old = avatarRoot.transform.Find("VRDanceMirror");
-        if (old != null) Object.DestroyImmediate(old.gameObject);
-
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
-        if (prefab == null) throw new Exception("build the package first (" + PrefabPath + ")");
-        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, avatarRoot.transform);
-        PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-        go.name = "VRDanceMirror";
-        go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity; go.transform.localScale = Vector3.one;
-        go.transform.SetAsLastSibling();
-
-        var rig = go.transform.Find(RigPath);
-        var pc = rig.GetComponent<VRCParentConstraint>();
-        pc.Sources.Clear();
-        pc.Sources.Add(new VRCConstraintSource { SourceTransform = head, Weight = 1, ParentPositionOffset = Vector3.zero, ParentRotationOffset = Vector3.zero });
-        pc.IsActive = true; pc.Locked = true;
-        EditorUtility.SetDirty(pc);
-
-        Vector3 view = avatarRoot.transform.TransformPoint(desc.ViewPosition);
-        var eye = go.transform.Find(EyePath);
-        float s = rig.lossyScale.x;
-        eye.localPosition = Quaternion.Inverse(head.rotation) * (view - head.position) / s;
-        eye.localRotation = Quaternion.Inverse(head.rotation) * avatarRoot.transform.rotation;
-        EditorUtility.SetDirty(eye);
-
-        SetMenuPrefix(go, menuPrefix);
-
-        var sense = go.transform.Find(SensePath);
-        if (!set.SideBySide)
-            for (int k = 0; k < Slabs; k++)
-            {
-                for (int c = 0; c < SlabCols; c++) { var t = sense.Find(CellName(k, c)); if (t != null) Object.DestroyImmediate(t.gameObject); }
-                MakeSpot(sense.gameObject, k, 0, 1);
-            }
-
-        string safe = new string(avatarRoot.name.Select(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_' ? ch : '_').ToArray());
-        string hierarchy = avatarRoot.transform.name;
-        for (var up = avatarRoot.transform.parent; up != null; up = up.parent) hierarchy = up.name + "/" + hierarchy;
-        string key = Hash128.Compute(avatarRoot.scene.path + "|" + hierarchy).ToString().Substring(0, 8);
-        string fileName = safe + " " + key + " Parameters.asset";
-
-        string prmsNote = "package defaults";
-        if (!set.IsPackageDefault())
-        {
-            var src = AssetDatabase.LoadAssetAtPath<VRCExpressionParameters>(Gen + "/VRDanceMirror Parameters.asset");
-            var copy = Object.Instantiate(src);
-            foreach (var p in copy.parameters)
-            {
-                if (p.name == PShow) p.defaultValue = set.StartShow;
-                if (p.name == PPeople) p.defaultValue = PeopleDial(set.People, set.PeopleMax);
-                if (p.name == PPeopleSpan) p.defaultValue = PeopleSpan01(set.PeopleMax);
-                if (p.name == PNoEdge) p.defaultValue = set.HideEdge ? 1 : 0;
-            }
-            if (!AssetDatabase.IsValidFolder(InstalledFolder)) AssetDatabase.CreateFolder("Assets", Path.GetFileName(InstalledFolder));
-            string path = InstalledFolder + "/" + fileName;
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(copy, path);
-            AssetDatabase.SaveAssets();
-            SwapParams(go, src, copy, path);
-            prmsNote = path;
-        }
-
-        log.AppendLine(Row("INSTALL", avatarRoot.name, "head=" + AnimationUtility.CalculateTransformPath(head, avatarRoot.transform),
-            "eyeLocal=" + eye.localPosition.ToString("F4"), "eyeRot=" + eye.localEulerAngles.ToString("F1"), "menu=" + menuPrefix,
-            "start=" + set.StartShow, "people=" + set.People + " of 1.." + set.PeopleMax, "spots=" + set.Receivers(), "hideEdge=" + set.HideEdge, "params=" + prmsNote));
-        return go;
-    }
-
-    static void SwapParams(GameObject fcObject, Object from, Object to, string toPath)
-    {
-        int n = 0;
-        string guid = AssetDatabase.AssetPathToGUID(toPath);
-        foreach (var mb in fcObject.GetComponents<MonoBehaviour>().Where(m => m != null && m.GetType().FullName.StartsWith("VF.")))
-        {
-            var so = new SerializedObject(mb);
-            var it = so.GetIterator();
-            var hits = new List<string>();
-            while (it.Next(true))
-                if (it.propertyType == SerializedPropertyType.ObjectReference && it.name == "objRef" && it.objectReferenceValue == from) hits.Add(it.propertyPath);
-            foreach (var h in hits)
-            {
-                so.FindProperty(h).objectReferenceValue = to;
-                string parent = h.Substring(0, h.Length - "objRef".Length);
-                var id = so.FindProperty(parent + "id"); if (id != null) id.stringValue = guid + "|" + toPath;
-                var g = so.FindProperty(parent + "guid"); if (g != null) g.stringValue = "";
-                var f = so.FindProperty(parent + "fileID"); if (f != null) f.longValue = 0;
-                n++;
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-        if (n != 1) throw new Exception("expected one parameters reference on the Full Controller, found " + n);
-    }
-
-    public static void SetMenuPrefix(GameObject fcObject, string prefix)
-    {
-        foreach (var mb in fcObject.GetComponents<MonoBehaviour>().Where(m => m != null && m.GetType().FullName.StartsWith("VF.")))
-        {
-            var so = new SerializedObject(mb);
-            var it = so.GetIterator(); int n = 0;
-            while (it.Next(true))
-                if (it.propertyType == SerializedPropertyType.String && it.name == "prefix" && it.propertyPath.Contains("menus")) { it.stringValue = prefix; n++; }
-            so.ApplyModifiedPropertiesWithoutUndo();
-            if (n == 0) throw new Exception("menu prefix field not found on the Full Controller");
-        }
     }
 
     public static void ExportBatch()
@@ -768,10 +641,16 @@ public static class VRDanceMirrorBuilder
         if (Application.isBatchMode) EditorApplication.Exit(code);
     }
 
-    internal static Type VfType(string full)
+    internal static Type FindType(string full)
     {
         foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) { var t = asm.GetType(full); if (t != null) return t; }
-        throw new Exception("type not found " + full + " (is VRCFury installed?)");
+        return null;
+    }
+    internal static Type VfType(string full)
+    {
+        var t = FindType(full);
+        if (t == null) throw new Exception("type not found " + full + " (is VRCFury installed?)");
+        return t;
     }
     public static string Row(params string[] cells) { return string.Join("\t", cells); }
 }

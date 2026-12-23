@@ -15,7 +15,6 @@ Shader "VRDanceMirror/Screen"
         _EdgeFade ("Edge fade (UV)", Range(0, 0.2)) = 0.0
         _Brightness ("Brightness", Range(0.25, 2)) = 1
         [Toggle] _HideFromCameras ("Hide in VRChat cameras + mirrors", Float) = 1
-        _UVScale ("Rendered corner of the texture (low res)", Range(0.25, 1)) = 1
         [Toggle] _Debug ("Debug strip", Float) = 0
         _DebugBin ("Nearest slab the cut sits behind (0 not Nearest, 1..slabs, slabs+1 too few)", Float) = 0
         _DebugSlabs ("Slab count", Float) = 7
@@ -39,7 +38,7 @@ Shader "VRDanceMirror/Screen"
             sampler2D _MainTex, _RightTex;
             float _Stereo, _Opacity, _SeeThrough, _AlphaBoost, _FlipX, _Border, _EdgeFade, _Brightness;
             float4 _BorderColor;
-            float _HideFromCameras, _UVScale, _Debug, _DebugBin, _DebugSlabs, _DebugN, _DebugCount;
+            float _HideFromCameras, _Debug, _DebugBin, _DebugSlabs, _DebugN, _DebugCount;
             float _VRChatMirrorMode, _VRChatCameraMode;
 
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -61,7 +60,7 @@ Shader "VRDanceMirror/Screen"
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.uv;
-                float2 suv = float2(_FlipX > 0.5 ? 1 - uv.x : uv.x, uv.y) * _UVScale;
+                float2 suv = float2(_FlipX > 0.5 ? 1 - uv.x : uv.x, uv.y);
                 float4 c = tex2D(_MainTex, suv);
                 #if defined(UNITY_SINGLE_PASS_STEREO) || defined(UNITY_STEREO_INSTANCING_ENABLED) || defined(UNITY_STEREO_MULTIVIEW_ENABLED)
                     if (_Stereo > 0.5 && unity_StereoEyeIndex == 1) c = tex2D(_RightTex, suv);

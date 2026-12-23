@@ -1,9 +1,18 @@
 {
   "name": "com.nexrush.vr-dance-mirror",
   "displayName": "VR Dance Mirror",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "unity": "2022.3",
-  "description": "A personal mirror for VRChat dancers that shows you and the people close to you.",
+  "description": "A personal mirror (face mirror) for VRChat dancers. It follows your view and shows you and the people near you, not the whole room. Pick a distance or about how many people. PC only.",
+  "keywords": [
+    "vrchat",
+    "avatar",
+    "personal mirror",
+    "face mirror",
+    "mirror",
+    "dance",
+    "vrcfury"
+  ],
   "author": {
     "name": "NexRush",
     "url": "https://github.com/NexRushVr"
